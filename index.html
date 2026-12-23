@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geethanjali service desk</title>
+<meta name="claude:search" content="A service CRM for a water purifier and home appliance service business. Each customer has a customer ID and a full service history, and due customers can be sent a ready WhatsApp reminder; spares at or below a set level show a low stock alert; spares can be given to technicians, and stock comes down only when a service entry's payment is recorded and approved; technicians can be added or deactivated; entering spares used on a service call takes them out of stock by itself. It shows 6-month or yearly service reminders, keeps business expenses, pays technicians per call and works out profit as sales minus spares cost minus technician pay, in a daily, monthly or all-time report. White layout with a dark header, a red accent line, big number tiles and phone friendly forms.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--panel:light-dark(#ffffff,#161a22);--ink:light-dark(#0e1116,#f1f3f6);--mut:light-dark(#5b6270,#a3aab6);--line:light-dark(#e4e6ea,#262c37);--soft:light-dark(#f3f4f6,#1c212b);--red:#e6261f;--redink:light-dark(#c81e17,#ff6b63);--blue:light-dark(#0a5cff,#6c9dff);--ok:light-dark(#00804a,#5fe0a0);--warn:light-dark(#a86a00,#ffc23d);--head:#0e1116}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+.scroll{overflow-x:auto}
+header{background:var(--head);color:#fff;padding:18px max(16px,4vw) 0;border-bottom:6px solid var(--red)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+h1{margin:0;font:800 clamp(28px,5vw,42px)/1.05 Figtree;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+h1::before{content:"";flex:none;width:.9em;height:.9em;border-radius:50%;background:var(--red);box-shadow:inset 0 0 0 .22em #fff,0 0 0 2px var(--red)}
+.who{color:#c9ced8;font-size:15px}
+nav{display:flex;gap:6px;margin-top:16px;overflow-x:auto;padding-bottom:12px}
+nav button{background:#1f2430;color:#d6dae2;border:0;padding:10px 18px;min-height:46px;border-radius:999px;font-weight:700;cursor:pointer;white-space:nowrap}
+nav button.on{background:#fff;color:var(--head)}
+main{padding:20px max(16px,4vw) 72px}
+#banner{display:none;padding:12px 16px;margin-bottom:16px;border-radius:12px;border:1px solid var(--line);border-inline-start:6px solid var(--red);background:var(--soft)}
+#banner.show{display:block}
+h2{font:800 24px/1.2 Figtree;letter-spacing:-.01em;margin:0 0 12px}
+h3{font-size:18px;margin:26px 0 10px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:8px}
+.big div{padding:16px 18px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+.big b{display:block;font:800 clamp(28px,5vw,42px)/1.05 Figtree;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big span{color:var(--mut);font-size:14px;font-weight:600}
+.big .r{background:var(--red);border-color:var(--red)}.big .r b,.big .r span{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--bg);border:0;padding:10px 20px;min-height:46px;font-weight:700;cursor:pointer;border-radius:12px;text-decoration:none}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{min-height:44px;padding:6px 14px;font-size:15px}
+.btn.del{background:transparent;color:var(--redink);border:1.5px solid var(--line)}
+.btn.wa{background:#1fa855;color:#fff}
+.tag.wait{color:var(--warn);border:1.5px solid currentColor}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,nav button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;font-size:16px;width:100%}
+textarea{min-height:76px}
+label{display:block;font-size:14px;color:var(--mut);font-weight:600;margin-bottom:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.row>*{flex:1 1 170px}
+.row>.btn{flex:0 0 auto}
+.note{color:var(--mut);font-size:14px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--panel);margin-bottom:14px}
+.msg{font-weight:600;margin:6px 0 0;min-height:1.4em}
+.msg.bad{color:var(--redink)}.msg.good{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700}
+td.n,th.n{text-align:end}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--soft)}
+.tag.over{background:var(--red);color:#fff}.tag.soon{color:var(--warn);border:1.5px solid currentColor}.tag.okk{color:var(--ok)}
+.neg{color:var(--redink);font-weight:700}
+.prow{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;align-items:end;margin-bottom:8px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:12px 0}
+.sum div{background:var(--soft);border-radius:12px;padding:10px 14px}
+.sum b{display:block;font-size:20px}
+.sum span{font-size:13px;color:var(--mut);font-weight:600}
+.hist{border-top:1px solid var(--line);padding:10px 0}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}.prow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.prow>:first-child{grid-column:1/-1}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>Service desk</h1><div class="who">Geethanjali Associates</div></div>
+  <nav id="nav"></nav>
+</div></header>
+<main><div class="wrap">
+<div id="banner"></div>
+
+<section class="v" id="v-cust">
+  <h2>Customers</h2>
+  <div class="row">
+    <div><label for="cq">Search by ID, name, phone or area</label><input id="cq" type="search" autocomplete="off"></div>
+    <div><label for="cp">Product</label><select id="cp"></select></div>
+    <button class="btn red" id="custNew" type="button">Add customer</button>
+  </div>
+  <div class="card" id="custForm" hidden>
+    <h3 id="custFormT" style="margin-top:0">Add customer</h3>
+    <div class="row">
+      <div><label for="fCid">Customer ID</label><input id="fCid" autocomplete="off"></div>
+      <div><label for="fName">Name</label><input id="fName" autocomplete="off"></div>
+      <div><label for="fPhone">Phone</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div><label for="fArea">Area</label><input id="fArea" autocomplete="off"></div>
+      <div><label for="fAddr">Address</label><input id="fAddr" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div><label for="fProd">Product</label><select id="fProd"></select></div>
+      <div><label for="fModel">Brand and model</label><input id="fModel" autocomplete="off"></div>
+      <div><label for="fInst">Installed on</label><input id="fInst" type="date"></div>
+      <div><label for="fRem">Service reminder</label><select id="fRem"><option value="6">Every 6 months</option><option value="12">Every year</option><option value="0">No reminder</option></select></div>
+    </div>
+    <div class="row"><div><label for="fNote">Note</label><input id="fNote" autocomplete="off"></div></div>
+    <div class="row" style="margin:0"><button class="btn red" id="custSave" type="button">Save customer</button><button class="btn ghost" id="custCancel" type="button">Cancel</button></div>
+    <p class="msg" id="fMsg"></p>
+  </div>
+  <div id="custDetail"></div>
+  <div class="scroll"><table class="stack" id="custTable"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Product</th><th>Next service</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="custEmpty"></p>
+</section>
+
+<section class="v" id="v-call" hidden>
+  <h2>New service entry</h2>
+  <div class="card">
+    <div class="row">
+      <div style="flex-basis:280px"><label for="sCust">Customer (type ID, name or phone)</label><input id="sCust" list="custList" autocomplete="off"><datalist id="custList"></datalist></div>
+      <div><label for="sDate">Date</label><input id="sDate" type="date"></div>
+    </div>
+    <p class="note" id="sCustInfo"></p>
+    <div class="row">
+      <div><label for="sType">Work done</label><select id="sType"></select></div>
+      <div><label for="sTech">Technician</label><select id="sTech"></select></div>
+      <div><label for="sPay">Technician pay for this call (₹)</label><input id="sPay" type="number" inputmode="decimal" min="0"></div>
+      <div><label for="sCharge">Service charge billed (₹)</label><input id="sCharge" type="number" inputmode="decimal" min="0"></div>
+    </div>
+    <h3>Spares used</h3>
+    <div id="parts"></div>
+    <button class="btn ghost sm" id="addPart" type="button">Add a spare</button>
+    <p class="note" id="partsNote"></p>
+    <div class="sum" id="callSum"></div>
+    <div class="row"><div><label for="sNote">Note</label><input id="sNote" autocomplete="off"></div></div>
+    <div class="row" style="margin:0"><button class="btn red" id="sSave" type="button">Save service</button></div>
+    <p class="msg" id="sMsg"></p>
+  </div>
+  <h3>Waiting for approval</h3>
+  <p class="note">Record the payment and press Approve. The spares come off the stock only then.</p>
+  <div id="approveList"></div>
+  <h3>Recent service entries</h3>
+  <div class="scroll"><table class="stack" id="callTable"><thead><tr><th>Date</th><th>Customer</th><th>Work</th><th>Technician</th><th>Spares</th><th class="n">Bill</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="callEmpty"></p>
+</section>
+
+<section class="v" id="v-stock" hidden>
+  <h2>Spares stock</h2>
+  <div class="card">
+    <h3 id="spFormT" style="margin-top:0">Add a spare</h3>
+    <div class="row">
+      <div style="flex-basis:240px"><label for="pName">Spare name</label><input id="pName" autocomplete="off"></div>
+      <div><label for="pCost">Cost price (₹)</label><input id="pCost" type="number" inputmode="decimal" min="0"></div>
+      <div><label for="pPrice">Selling price (₹)</label><input id="pPrice" type="number" inputmode="decimal" min="0"></div>
+      <div><label for="pQty">In stock</label><input id="pQty" type="number" inputmode="numeric"></div>
+      <div><label for="pMin">Alert when stock is at or below</label><input id="pMin" type="number" inputmode="numeric" min="0"></div>
+    </div>
+    <div class="row" style="margin:0"><button class="btn red" id="spSave" type="button">Save spare</button><button class="btn ghost" id="spCancel" type="button" hidden>Cancel</button></div>
+    <p class="msg" id="pMsg"></p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Give spares to a technician</h3>
+    <p class="note">Giving spares doesn't change your total stock. It comes down only when you approve a service entry.</p>
+    <div class="row">
+      <div><label for="mKind">What</label><select id="mKind"><option value="issue">Give to technician</option><option value="return">Take back from technician</option></select></div>
+      <div><label for="mTech">Technician</label><select id="mTech"></select></div>
+      <div style="flex-basis:220px"><label for="mSpare">Spare</label><select id="mSpare"></select></div>
+      <div><label for="mQty">Qty</label><input id="mQty" type="number" inputmode="numeric" min="1" value="1"></div>
+      <div><label for="mDate">Date</label><input id="mDate" type="date"></div>
+    </div>
+    <div class="row" style="margin:0"><button class="btn red" id="mSave" type="button">Save</button></div>
+    <p class="msg" id="mMsg"></p>
+  </div>
+  <h3>Spares with each technician</h3>
+  <div id="holdCard"></div>
+  <div id="lowCard"></div>
+  <div class="row"><div><label for="pq">Search spares</label><input id="pq" type="search" autocomplete="off"></div></div>
+  <div class="scroll"><table class="stack" id="spTable"><thead><tr><th>Spare</th><th class="n">Cost</th><th class="n">Selling</th><th class="n">Total stock</th><th class="n">With technicians</th><th class="n">Fitted, not approved</th><th class="n">In shop</th><th class="n">Alert at</th><th>Add stock</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="spEmpty"></p>
+  <h3>Spares given and taken back</h3>
+  <div class="scroll"><table class="stack" id="moveTable"><thead><tr><th>Date</th><th>Technician</th><th>Spare</th><th>What</th><th class="n">Qty</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="moveEmpty"></p>
+</section>
+
+<section class="v" id="v-rem" hidden>
+  <h2>Service reminders</h2>
+  <div class="big" id="remTiles"></div>
+  <div class="row"><div><label for="rF">Show</label><select id="rF"><option value="due">Overdue and due in the next 30 days</option><option value="all">All customers with a reminder</option></select></div><div><label for="rLang">WhatsApp message language</label><select id="rLang"><option value="en">English</option><option value="ta">தமிழ் (Tamil)</option></select></div></div>
+  <p class="note">The WhatsApp button opens WhatsApp with the reminder message ready. Check it and press Send there.</p>
+  <p class="note">The next service date counts 6 months or a year from the customer's last service, or from the install date when there is no service yet.</p>
+  <div class="scroll"><table class="stack" id="remTable"><thead><tr><th>Customer</th><th>Phone</th><th>Product</th><th>Last service</th><th>Due</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="remEmpty"></p>
+</section>
+
+<section class="v" id="v-exp" hidden>
+  <h2>Expenses</h2>
+  <div class="card">
+    <div class="row">
+      <div><label for="eDate">Date</label><input id="eDate" type="date"></div>
+      <div><label for="eCat">Type</label><select id="eCat"></select></div>
+      <div><label for="eAmt">Amount (₹)</label><input id="eAmt" type="number" inputmode="decimal" min="0"></div>
+      <div style="flex-basis:240px"><label for="eNote">Note</label><input id="eNote" autocomplete="off"></div>
+    </div>
+    <div class="row" style="margin:0"><button class="btn red" id="eSave" type="button">Save expense</button></div>
+    <p class="msg" id="eMsg"></p>
+  </div>
+  <div class="row"><div><label for="eM">Month</label><input id="eM" type="month"></div></div>
+  <div class="big" id="expTiles"></div>
+  <div class="scroll"><table class="stack" id="expTable"><thead><tr><th>Date</th><th>Type</th><th>Note</th><th class="n">Amount</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="expEmpty"></p>
+</section>
+
+<section class="v" id="v-pl" hidden>
+  <h2>Daily report</h2>
+  <div class="row"><div><label for="plMode">Report</label><select id="plMode"><option value="day">Daily report</option><option value="month">Monthly</option><option value="all">All time</option></select></div><div id="plDW"><label for="plD">Day</label><input id="plD" type="date"></div><div id="plMW" hidden><label for="plM">Month</label><input id="plM" type="month"></div></div>
+  <div class="big" id="plTiles"></div>
+  <p class="note">Profit here is revenue (service charges plus spares income) minus the cost of those spares minus technician pay. Only approved service entries count.</p>
+  <h3>Sales in detail</h3>
+  <div class="sum" id="plDetail"></div>
+  <h3>Technician pay</h3>
+  <div class="scroll"><table id="plTech"><thead><tr><th>Technician</th><th class="n">Calls</th><th class="n">Pay</th><th class="n">Revenue from calls</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="plExp"></p>
+</section>
+
+<section class="v" id="v-tech" hidden>
+  <h2>Technicians</h2>
+  <p class="note">Add your technicians and their usual pay per call. When someone leaves, press Deactivate: their past work stays, and they no longer show for new entries.</p>
+  <div class="card">
+    <div id="techRows"></div>
+    <div class="row" style="margin:0"><button class="btn ghost sm" id="techAdd" type="button">Add technician</button><button class="btn red" id="techSave" type="button">Save technicians</button></div>
+    <p class="msg" id="tMsg"></p>
+  </div>
+</section>
+
+</div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="sd-db.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const money=n=>'₹'+Math.round(num(n)).toLocaleString('en-IN');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const thisMonth=()=>today().slice(0,7);
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const addMonths=(s,n)=>{const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return ymd(d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const fmt=s=>s?parse(s).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const PRODUCTS=['Water purifier','Water softener','RO plant','Solar','AC','Inverter or battery','Water pump controller','Other'];
+const TYPES=['General service','Repair','Filter or spare change','Installation','Complaint visit','AMC visit','Other'];
+const CATS=['Rent','Electricity','Fuel and travel','Staff salary','Stock purchase','Phone and internet','Marketing','Other'];
+const DEF_TECH=[{id:'arun',name:'Arun',pay:'',active:true},{id:'saddam',name:'Saddam',pay:'',active:true}];
+let db=null,C=[],S=[],K=[],E=[],M=[],SM={},apDraft={},techs=null,editC=null,editS=null,openC=null,armed=null;
+const T=()=>(techs||DEF_TECH).map(t=>({...t,id:t.id||t.name,active:t.active!==false}));
+const TA=()=>T().filter(t=>t.active&&t.name);
+const techName=id=>T().find(t=>t.id===id)?.name||id||'';
+const techOf=k=>k.techId||T().find(t=>t.name===k.tech)?.id||k.tech||'';
+const isApproved=k=>k.status!=='pending';
+// stock picture per spare: total (qty), with each technician, fitted but not approved, in shop
+function calcStock(){
+  const h={},pend={};const add=(t,sp,n)=>{(h[sp]||(h[sp]={}));h[sp][t]=(h[sp][t]||0)+n};
+  M.forEach(m=>add(m.techId,m.spareId,m.kind==='return'?-num(m.qty):num(m.qty)));
+  K.forEach(k=>{const t=techOf(k);(k.parts||[]).forEach(p=>{add(t,p.spareId,-num(p.qty));if(!isApproved(k))pend[p.spareId]=(pend[p.spareId]||0)+num(p.qty)})});
+  SM={};S.forEach(s=>{const per=h[s.id]||{};let w=0;for(const t in per)w+=Math.max(0,per[t]);const pn=pend[s.id]||0;SM[s.id]={per,withTech:w,pend:pn,shop:num(s.qty)-w-pn}});
+}
+const held=(t,sp)=>Math.max(0,SM[sp]?.per?.[t]||0);
+
+function banner(t){$('banner').textContent=t;$('banner').classList.toggle('show',!!t)}
+function msg(id,t,good){const m=$(id);m.textContent=t||'';m.className='msg'+(t?(good?' good':' bad'):'')}
+function opts(sel,list,first){sel.innerHTML=(first?`<option value="">${esc(first)}</option>`:'')+list.map(x=>`<option>${esc(x)}</option>`).join('')}
+// two taps to delete, since the page has no dialogs
+function arm(btn,key){if(armed===key)return true;armed=key;btn.textContent='Tap again to delete';setTimeout(()=>{if(armed===key){armed=null;btn.textContent='Delete'}},4000);return false}
+
+/* tabs */
+const TABS=[['cust','Customers'],['call','New service'],['stock','Spares stock'],['rem','Reminders'],['exp','Expenses'],['pl','Daily report'],['tech','Technicians']];
+$('nav').innerHTML=TABS.map(([k,t])=>`<button type="button" data-t="${k}">${t}</button>`).join('');
+function show(k){document.querySelectorAll('section.v').forEach(s=>s.hidden=s.id!=='v-'+k);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===k));scrollTo(0,0)}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+show('cust');
+
+opts($('cp'),PRODUCTS,'All products');opts($('fProd'),PRODUCTS);opts($('sType'),TYPES);opts($('eCat'),CATS);
+$('sDate').value=today();$('eDate').value=today();$('eM').value=thisMonth();$('plM').value=thisMonth();$('plD').value=today();
+
+/* helpers on data */
+const custCalls=id=>K.filter(k=>k.custId===id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
+function nextDue(c){const iv=num(c.interval);if(!iv)return null;const last=custCalls(c.id)[0]?.date;const base=last||c.installDate;if(!base)return null;return{due:addMonths(base,iv),last:last||''}}
+function dueTag(d){if(!d)return'<span class="note">No date yet</span>';const t=today();const cls=d.due<t?'over':d.due<=addDays(t,30)?'soon':'okk';const word=d.due<t?'Overdue':d.due<=addDays(t,30)?'Due soon':'On time';return`${esc(fmt(d.due))} <span class="tag ${cls}">${word}</span>`}
+const label=c=>`${c.cid} · ${c.name}${c.phone?' · '+c.phone:''}`;
+function nextCid(){let m=0;for(const c of C){const x=/^GA(\d+)$/.exec(c.cid||'');if(x)m=Math.max(m,+x[1])}return'GA'+String(m+1).padStart(4,'0')}
+const partsText=k=>(k.parts||[]).map(p=>`${p.name} ×${p.qty}`).join(', ');
+
+/* ---------- customers ---------- */
+function openForm(c){editC=c?c.id:null;$('custForm').hidden=false;$('custFormT').textContent=c?'Edit customer':'Add customer';
+  $('fCid').value=c?c.cid:nextCid();$('fName').value=c?.name||'';$('fPhone').value=c?.phone||'';$('fArea').value=c?.area||'';$('fAddr').value=c?.address||'';
+  $('fProd').value=c?.product||PRODUCTS[0];$('fModel').value=c?.model||'';$('fInst').value=c?.installDate||'';$('fRem').value=c?String(c.interval??6):'6';$('fNote').value=c?.note||'';msg('fMsg','');$('fName').focus()}
+$('custNew').onclick=()=>openForm(null);
+$('custCancel').onclick=()=>{$('custForm').hidden=true;editC=null};
+$('custSave').onclick=async()=>{
+  if(!db)return msg('fMsg','Sign in to save.');
+  const old=editC?C.find(c=>c.id===editC):null;
+  const d={cid:$('fCid').value.trim().toUpperCase(),name:$('fName').value.trim(),phone:$('fPhone').value.trim(),area:$('fArea').value.trim(),address:$('fAddr').value.trim(),product:$('fProd').value,model:$('fModel').value.trim(),installDate:$('fInst').value,interval:num($('fRem').value),note:$('fNote').value.trim(),createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};
+  if(!d.cid||!d.name)return msg('fMsg','The customer ID and name are needed.');
+  if(C.some(c=>c.cid===d.cid&&c.id!==editC))return msg('fMsg','That customer ID is already used by another customer.');
+  $('custSave').disabled=true;
+  try{const id=editC||newId('c');await db.doc('customers/'+id).set(d);msg('fMsg','Saved.',true);$('custForm').hidden=true;editC=null;openC=id;renderCust()}
+  catch(e){msg('fMsg','This could not be saved. Try again.')}
+  $('custSave').disabled=false;
+};
+$('cq').addEventListener('input',renderCust);$('cp').addEventListener('change',renderCust);
+function renderCust(){
+  const q=$('cq').value.trim().toLowerCase(),p=$('cp').value;
+  const list=C.filter(c=>(!p||c.product===p)&&(!q||[c.cid,c.name,c.phone,c.area,c.model].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.cid||'').localeCompare(b.cid||'',undefined,{numeric:true}));
+  $('custTable').tBodies[0].innerHTML=list.map(c=>`<tr><td><b>${esc(c.cid)}</b></td><td>${esc(c.name)}${c.area?`<div class="note">${esc(c.area)}</div>`:''}</td><td>${c.phone?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:''}</td><td>${esc(c.product)}${c.model?`<div class="note">${esc(c.model)}</div>`:''}</td><td>${dueTag(nextDue(c))}</td><td><button class="btn ghost sm" type="button" data-open="${esc(c.id)}">Open</button></td></tr>`).join('');
+  $('custEmpty').textContent=C.length?(list.length?'':'No customer matches that search.'):'No customers yet. Tap Add customer to enter the first one.';
+  renderDetail();
+}
+$('custTable').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){openC=b.dataset.open;renderDetail();$('custDetail').scrollIntoView({behavior:'smooth',block:'start'})}});
+function renderDetail(){
+  const c=C.find(x=>x.id===openC);if(!c){$('custDetail').innerHTML='';return}
+  const calls=custCalls(c.id),billed=calls.reduce((s,k)=>s+num(k.total),0),d=nextDue(c);
+  $('custDetail').innerHTML=`<div class="card"><div class="top"><h3 style="margin:0">${esc(c.cid)} · ${esc(c.name)}</h3><button class="btn ghost sm" type="button" data-x>Close</button></div>
+  <p class="note">${[c.phone,c.area,c.address].filter(Boolean).map(esc).join(' · ')}<br>${esc(c.product)}${c.model?' · '+esc(c.model):''}${c.installDate?' · Installed '+esc(fmt(c.installDate)):''}${c.note?'<br>'+esc(c.note):''}</p>
+  <div class="sum"><div><span>Services</span><b>${calls.length}</b></div><div><span>Total billed</span><b>${money(billed)}</b></div><div><span>Next service</span><b style="font-size:16px">${dueTag(d)}</b></div><div><span>Reminder</span><b style="font-size:16px">${num(c.interval)===6?'Every 6 months':num(c.interval)===12?'Every year':'None'}</b></div></div>
+  <div class="row"><button class="btn red sm" type="button" data-svc>Add service for this customer</button><button class="btn ghost sm" type="button" data-edit>Edit</button><button class="btn del sm" type="button" data-del>Delete</button></div>
+  <h3>Service history</h3>${calls.length?calls.map(k=>`<div class="hist"><b>${esc(fmt(k.date))}</b> · ${esc(k.type)} · ${esc(k.tech||'')}${isApproved(k)?'':' <span class="tag wait">Waiting for approval</span>'}<div class="note">${k.parts?.length?'Spares: '+esc(partsText(k))+' · ':''}Bill ${money(k.total)}${k.note?' · '+esc(k.note):''}</div></div>`).join(''):'<p class="note">No service entered yet.</p>'}</div>`;
+}
+$('custDetail').addEventListener('click',async e=>{
+  const c=C.find(x=>x.id===openC);if(!c)return;
+  if(e.target.closest('[data-x]')){openC=null;renderDetail()}
+  else if(e.target.closest('[data-edit]'))openForm(c);
+  else if(e.target.closest('[data-svc]'))startService(c);
+  else if(e.target.closest('[data-del]')){const b=e.target.closest('[data-del]');if(!arm(b,'c'+c.id))return;armed=null;try{await db.doc('customers/'+c.id).delete();openC=null}catch(er){banner('The customer could not be deleted. Try again.')}}
+});
+
+/* ---------- service entry ---------- */
+function startService(c){show('call');$('sCust').value=label(c);updCustInfo();$('sType').focus()}
+function custFromInput(){const v=$('sCust').value.trim();if(!v)return null;const u=v.toUpperCase();return C.find(c=>label(c)===v)||C.find(c=>c.cid===u)||C.find(c=>c.phone&&c.phone===v)||null}
+function updCustInfo(){const c=custFromInput();if(!c){$('sCustInfo').textContent=$('sCust').value.trim()?'No customer with that ID yet. Pick one from the list, or add the customer first.':'';return}
+  const last=custCalls(c.id)[0];$('sCustInfo').textContent=`${c.name} · ${c.product}${c.model?' · '+c.model:''}${last?' · Last service '+fmt(last.date)+' ('+last.type+')':' · No service yet'}`}
+$('sCust').addEventListener('input',updCustInfo);
+function techOpts(sel){const v=sel.value,a=TA();sel.innerHTML=a.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');if(a.some(t=>t.id===v))sel.value=v;return a.some(t=>t.id===v)}
+function fillTech(){const sel=$('sTech');if(document.activeElement===sel)return;if(!techOpts(sel)&&TA().length)$('sPay').value=TA()[0].pay??'';if(document.activeElement!==$('mTech'))techOpts($('mTech'))}
+$('sTech').addEventListener('change',()=>{const t=T().find(x=>x.id===$('sTech').value);$('sPay').value=t?.pay??'';refreshPartSelects();calcCall()});
+function spareOpts(v,t){return'<option value="">Choose a spare</option>'+S.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(s=>`<option value="${esc(s.id)}"${s.id===v?' selected':''}>${esc(s.name)} (${t?held(t,s.id)+' with '+esc(techName(t))+', ':''}${num(SM[s.id]?.shop)} in shop)</option>`).join('')}
+function addPartRow(){const r=document.createElement('div');r.className='prow';r.innerHTML=`<div><label>Spare</label><select class="pS">${spareOpts('',$('sTech').value)}</select></div><div><label>Qty</label><input class="pQ" type="number" inputmode="numeric" min="1" value="1"></div><div><label>Selling price each (₹)</label><input class="pP" type="number" inputmode="decimal" min="0"></div><button class="btn del sm" type="button" data-rm>Remove</button>`;$('parts').append(r);calcCall()}
+$('addPart').onclick=addPartRow;
+$('parts').addEventListener('change',e=>{if(e.target.classList.contains('pS')){const s=S.find(x=>x.id===e.target.value);e.target.closest('.prow').querySelector('.pP').value=s?(s.price??''):''}calcCall()});
+$('parts').addEventListener('input',calcCall);
+$('parts').addEventListener('click',e=>{if(e.target.closest('[data-rm]')){e.target.closest('.prow').remove();calcCall()}});
+['sCharge','sPay'].forEach(i=>$(i).addEventListener('input',calcCall));
+function readParts(){return[...$('parts').querySelectorAll('.prow')].map(r=>{const s=S.find(x=>x.id===r.querySelector('.pS').value);const qty=Math.max(0,Math.round(num(r.querySelector('.pQ').value)));return s&&qty?{spareId:s.id,name:s.name,qty,cost:num(s.cost),price:num(r.querySelector('.pP').value)}:null}).filter(Boolean)}
+function calcCall(){
+  const p=readParts(),sale=p.reduce((s,x)=>s+x.qty*x.price,0),cost=p.reduce((s,x)=>s+x.qty*x.cost,0),ch=num($('sCharge').value),pay=num($('sPay').value);
+  $('callSum').innerHTML=`<div><span>Spares sold</span><b>${money(sale)}</b></div><div><span>Bill total</span><b>${money(ch+sale)}</b></div><div><span>Spares cost</span><b>${money(cost)}</b></div><div><span>Profit on this call</span><b>${money(ch+sale-cost-pay)}</b></div>`;
+  const need={};p.forEach(x=>need[x.spareId]=(need[x.spareId]||0)+x.qty);
+  const t=$('sTech').value,short=Object.keys(need).filter(id=>need[id]>held(t,id));
+  $('partsNote').textContent=short.length?`${techName(t)} doesn't have enough of: `+short.map(id=>S.find(s=>s.id===id).name+' (has '+held(t,id)+')').join(', ')+'. The rest will count as taken from the shop.':(S.length?'':'Add your spares in Spares stock first, then pick them here.');
+}
+function refreshPartSelects(){const t=$('sTech').value;$('parts').querySelectorAll('.pS').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=spareOpts(sel.value,t)})}
+$('sSave').onclick=async()=>{
+  if(!db)return msg('sMsg','Sign in to save.');
+  const c=custFromInput();if(!c)return msg('sMsg','Pick the customer from the list first.');
+  if(!$('sDate').value)return msg('sMsg','Enter the date.');
+  if(!$('sTech').value)return msg('sMsg','Add a technician in Technicians first.');
+  const parts=readParts();
+  const d={date:$('sDate').value,custId:c.id,cid:c.cid,custName:c.name,type:$('sType').value,techId:$('sTech').value,tech:techName($('sTech').value),status:'pending',techPay:num($('sPay').value),charge:num($('sCharge').value),parts,partsSale:parts.reduce((s,x)=>s+x.qty*x.price,0),partsCost:parts.reduce((s,x)=>s+x.qty*x.cost,0),note:$('sNote').value.trim(),createdAt:Date.now()};
+  d.total=d.charge+d.partsSale;
+  $('sSave').disabled=true;
+  try{
+    await db.doc('calls/'+newId('k')).set(d);
+    msg('sMsg','Saved. Record the payment and approve it below. Stock comes down then.',true);
+    $('parts').innerHTML='';$('sCharge').value='';$('sNote').value='';$('sCust').value='';updCustInfo();calcCall();
+  }catch(e){msg('sMsg','This could not be saved. Try again.')}
+  $('sSave').disabled=false;
+};
+function renderCalls(){
+  const list=K.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0)).slice(0,50);
+  $('callTable').tBodies[0].innerHTML=list.map(k=>`<tr><td>${esc(fmt(k.date))}</td><td><b>${esc(k.cid)}</b> ${esc(k.custName)}</td><td>${esc(k.type)}</td><td>${esc(k.tech)}<div class="note">Pay ${money(k.techPay)}</div></td><td>${esc(partsText(k))}</td><td class="n">${money(k.total)}<div>${isApproved(k)?`<span class="tag okk">Approved</span>${k.payMode?`<div class="note">${esc(k.payMode)} ${money(k.paid)}</div>`:''}`:'<span class="tag wait">Waiting</span>'}</div></td><td><button class="btn del sm" type="button" data-dk="${esc(k.id)}">Delete</button></td></tr>`).join('');
+  $('callEmpty').textContent=K.length?(K.length>50?'Showing the latest 50 entries. Each customer page shows that customer\'s full history.':''):'No service entered yet.';
+}
+$('callTable').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-dk]');if(!b)return;const k=K.find(x=>x.id===b.dataset.dk);if(!k||!arm(b,'k'+k.id))return;armed=null;b.disabled=true;
+  // deleting an approved entry puts its spares back in stock; a waiting one never took them out
+  try{const back={};if(isApproved(k))(k.parts||[]).forEach(p=>back[p.spareId]=(back[p.spareId]||0)+num(p.qty));
+    for(const id of Object.keys(back)){const s=S.find(x=>x.id===id);if(s)await db.doc('spares/'+id).update({qty:num(s.qty)+back[id]})}
+    await db.doc('calls/'+k.id).delete()}catch(er){banner('The entry could not be deleted. Try again.');b.disabled=false}
+});
+
+/* ---------- approvals ---------- */
+const PAYMODES=['Cash','UPI','Bank transfer','Card','Cheque'];
+function renderApprove(){
+  const box=$('approveList');if(box.contains(document.activeElement))return;
+  const list=K.filter(k=>!isApproved(k)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  box.innerHTML=list.length?list.map(k=>{const d=apDraft[k.id]||(apDraft[k.id]={mode:'Cash',paid:String(num(k.total)),ref:''});return`<div class="card"><b>${esc(fmt(k.date))} · ${esc(k.cid)} ${esc(k.custName)}</b><div class="note">${esc(k.type)} · ${esc(k.tech)} · Bill ${money(k.total)}${k.parts?.length?' · Spares: '+esc(partsText(k)):''}</div>
+  <div class="row" style="margin:10px 0 0"><div><label for="am_${esc(k.id)}">Paid by</label><select id="am_${esc(k.id)}" data-ap="${esc(k.id)}" data-f="mode">${PAYMODES.map(x=>`<option${x===d.mode?' selected':''}>${x}</option>`).join('')}</select></div><div><label for="ap_${esc(k.id)}">Amount received (₹)</label><input id="ap_${esc(k.id)}" data-ap="${esc(k.id)}" data-f="paid" type="number" inputmode="decimal" min="0" value="${esc(d.paid)}"></div><div><label for="ar_${esc(k.id)}">Receipt or UPI ref</label><input id="ar_${esc(k.id)}" data-ap="${esc(k.id)}" data-f="ref" autocomplete="off" value="${esc(d.ref)}"></div><button class="btn red" type="button" data-ok="${esc(k.id)}">Approve</button></div></div>`}).join(''):'<p class="note">Nothing is waiting for approval.</p>';
+}
+$('approveList').addEventListener('input',e=>{const id=e.target.dataset.ap;if(id&&apDraft[id])apDraft[id][e.target.dataset.f]=e.target.value});
+$('approveList').addEventListener('change',e=>{const id=e.target.dataset.ap;if(id&&apDraft[id])apDraft[id][e.target.dataset.f]=e.target.value});
+$('approveList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-ok]');if(!b)return;const k=K.find(x=>x.id===b.dataset.ok);if(!k||isApproved(k))return;
+  const d=apDraft[k.id]||{mode:'Cash',paid:k.total,ref:''};b.disabled=true;b.blur();
+  try{
+    await db.doc('calls/'+k.id).update({status:'approved',payMode:d.mode,paid:num(d.paid),payRef:String(d.ref||'').trim(),approvedAt:Date.now()});
+    const need={};(k.parts||[]).forEach(p=>need[p.spareId]=(need[p.spareId]||0)+num(p.qty));
+    let fail=false;
+    for(const id of Object.keys(need)){const s=S.find(x=>x.id===id);if(!s)continue;try{await db.doc('spares/'+id).update({qty:num(s.qty)-need[id]})}catch(er){fail=true}}
+    delete apDraft[k.id];
+    if(fail)banner('The entry is approved, but the stock count could not be updated for every spare. Check Spares stock.');
+  }catch(er){banner('The entry could not be approved. Try again.');b.disabled=false}
+});
+
+/* ---------- give spares to technicians ---------- */
+function fillMoveSpares(){const sel=$('mSpare');if(document.activeElement===sel)return;const v=sel.value;sel.innerHTML='<option value="">Choose a spare</option>'+S.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${num(SM[s.id]?.shop)} in shop)</option>`).join('');sel.value=S.some(s=>s.id===v)?v:''}
+$('mDate').value=today();
+$('mSave').onclick=async()=>{
+  if(!db)return msg('mMsg','Sign in to save.');
+  const kind=$('mKind').value,t=$('mTech').value,sp=S.find(s=>s.id===$('mSpare').value),q=Math.round(num($('mQty').value));
+  if(!t)return msg('mMsg','Add a technician in Technicians first.');
+  if(!sp||q<1)return msg('mMsg','Choose the spare and the quantity.');
+  if(kind==='issue'&&q>num(SM[sp.id]?.shop))return msg('mMsg',`Only ${num(SM[sp.id]?.shop)} ${sp.name} in the shop. Add stock first.`);
+  if(kind==='return'&&q>held(t,sp.id))return msg('mMsg',`${techName(t)} has only ${held(t,sp.id)} ${sp.name}.`);
+  $('mSave').disabled=true;
+  try{await db.doc('moves/'+newId('m')).set({date:$('mDate').value||today(),kind,techId:t,techName:techName(t),spareId:sp.id,spareName:sp.name,qty:q,createdAt:Date.now()});$('mQty').value='1';msg('mMsg',kind==='issue'?`Given ${q} ${sp.name} to ${techName(t)}.`:`Took back ${q} ${sp.name} from ${techName(t)}.`,true)}
+  catch(er){msg('mMsg','This could not be saved. Try again.')}
+  $('mSave').disabled=false;
+};
+function renderMoves(){
+  const ids=new Set(T().map(t=>t.id));S.forEach(s=>Object.keys(SM[s.id]?.per||{}).forEach(t=>ids.add(t)));
+  const rows=[...ids].map(t=>({t,items:S.filter(s=>held(t,s.id)>0).map(s=>`${esc(s.name)} ×${held(t,s.id)}`)})).filter(x=>x.items.length||T().some(y=>y.id===x.t&&y.active));
+  $('holdCard').innerHTML=rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Technician</th><th>Spares with them now</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(techName(x.t))}</b></td><td>${x.items.length?x.items.join(', '):'<span class="note">None</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No technicians yet.</p>';
+  const list=M.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0)).slice(0,50);
+  $('moveTable').tBodies[0].innerHTML=list.map(m=>`<tr><td>${esc(fmt(m.date))}</td><td>${esc(techName(m.techId)||m.techName)}</td><td>${esc(m.spareName)}</td><td>${m.kind==='return'?'Taken back':'Given'}</td><td class="n">${num(m.qty)}</td><td><button class="btn del sm" type="button" data-dm="${esc(m.id)}">Delete</button></td></tr>`).join('');
+  $('moveEmpty').textContent=M.length?'':'Nothing given to technicians yet.';
+}
+$('moveTable').addEventListener('click',async e=>{const b=e.target.closest('[data-dm]');if(!b||!arm(b,'m'+b.dataset.dm))return;armed=null;try{await db.doc('moves/'+b.dataset.dm).delete()}catch(er){banner('This could not be deleted. Try again.')}});
+
+/* ---------- stock ---------- */
+function spForm(s){editS=s?s.id:null;$('spFormT').textContent=s?'Edit spare':'Add a spare';$('pName').value=s?.name||'';$('pCost').value=s?.cost??'';$('pPrice').value=s?.price??'';$('pQty').value=s?.qty??'';$('pMin').value=s?.min??'';$('spCancel').hidden=!s;msg('pMsg','');if(s)$('pName').focus()}
+$('spCancel').onclick=()=>spForm(null);
+$('spSave').onclick=async()=>{
+  if(!db)return msg('pMsg','Sign in to save.');
+  const name=$('pName').value.trim();if(!name)return msg('pMsg','Enter the spare name.');
+  if(S.some(s=>s.name.toLowerCase()===name.toLowerCase()&&s.id!==editS))return msg('pMsg','That spare is already in the list. Use Add stock on its row.');
+  const d={name,cost:num($('pCost').value),price:num($('pPrice').value),qty:Math.round(num($('pQty').value)),min:$('pMin').value===''?'':Math.max(0,Math.round(num($('pMin').value))),updatedAt:Date.now()};
+  $('spSave').disabled=true;
+  try{await db.doc('spares/'+(editS||newId('s'))).set(d);spForm(null);msg('pMsg','Saved.',true)}catch(e){msg('pMsg','This could not be saved. Try again.')}
+  $('spSave').disabled=false;
+};
+$('pq').addEventListener('input',renderStock);
+const isLow=s=>s.min!==''&&s.min!=null&&num(s.qty)<=num(s.min);
+function renderLow(){
+  const low=S.filter(isLow).sort((a,b)=>num(a.qty)-num(b.qty));
+  $('lowCard').innerHTML=low.length?`<div class="card" style="border-inline-start:6px solid var(--red)"><h3 style="margin-top:0">Low stock: ${low.length} spare${low.length>1?'s':''}</h3>${low.map(s=>`<div class="hist"><b>${esc(s.name)}</b> · ${num(s.qty)} left <span class="note">(alert at ${num(s.min)})</span></div>`).join('')}</div>`:'';
+  const b=document.querySelector('nav button[data-t="stock"]');if(b)b.textContent=low.length?`Spares stock (${low.length} low)`:'Spares stock';
+}
+function renderStock(){
+  renderLow();
+  const q=$('pq').value.trim().toLowerCase();
+  const list=S.filter(s=>!q||(s.name||'').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const tb=$('spTable').tBodies[0];if(tb.contains(document.activeElement))return;
+  tb.innerHTML=list.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td class="n">${money(s.cost)}</td><td class="n">${money(s.price)}</td><td class="n${num(s.qty)<=0||isLow(s)?' neg':''}">${num(s.qty)}</td><td class="n">${num(SM[s.id]?.withTech)}</td><td class="n">${num(SM[s.id]?.pend)}</td><td class="n${num(SM[s.id]?.shop)<0?' neg':''}">${num(SM[s.id]?.shop)}</td><td class="n">${s.min===''||s.min==null?'':num(s.min)}</td><td><div class="row" style="margin:0;flex-wrap:nowrap"><input type="number" inputmode="numeric" aria-label="Quantity to add for ${esc(s.name)}" data-addq="${esc(s.id)}" style="max-width:90px"><button class="btn ghost sm" type="button" data-add="${esc(s.id)}">Add</button></div></td><td><div class="row" style="margin:0;flex-wrap:nowrap"><button class="btn ghost sm" type="button" data-es="${esc(s.id)}">Edit</button><button class="btn del sm" type="button" data-ds="${esc(s.id)}">Delete</button></div></td></tr>`).join('');
+  $('spEmpty').textContent=S.length?(list.length?'':'No spare matches that search.'):'No spares yet. Add each spare with its cost, selling price, how many you have and the level to alert you at.';
+}
+$('spTable').addEventListener('click',async e=>{
+  const a=e.target.closest('[data-add]'),ed=e.target.closest('[data-es]'),dl=e.target.closest('[data-ds]');
+  if(a){const s=S.find(x=>x.id===a.dataset.add);const inp=a.parentElement.querySelector('input');const n=Math.round(num(inp.value));if(!s||!n)return;a.disabled=true;try{await db.doc('spares/'+s.id).update({qty:num(s.qty)+n,updatedAt:Date.now()});inp.value='';a.blur();inp.blur();renderStock()}catch(er){banner('The stock could not be updated. Try again.')}a.disabled=false}
+  else if(ed){spForm(S.find(x=>x.id===ed.dataset.es));scrollTo(0,0)}
+  else if(dl){const s=S.find(x=>x.id===dl.dataset.ds);if(!s||!arm(dl,'s'+s.id))return;armed=null;try{await db.doc('spares/'+s.id).delete()}catch(er){banner('The spare could not be deleted. Try again.')}}
+});
+
+/* ---------- reminders ---------- */
+$('rF').addEventListener('change',renderRem);$('rLang').addEventListener('change',renderRem);
+const BIZ_PHONE='7010427658';
+function waNum(p){let d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;return d.length>=11?d:''}
+function waText(c,d){const dt=fmt(d.due);return $('rLang').value==='ta'?`வணக்கம் ${c.name}, Geethanjali Associates-லிருந்து அனுப்புகிறோம். உங்கள் ${c.product} சர்வீஸ் (வாடிக்கையாளர் ID ${c.cid}) ${dt} அன்று செய்ய வேண்டும். எங்கள் டெக்னீஷியன் வர உங்களுக்கு வசதியான நாள், நேரத்தை இந்த மெசேஜுக்கு பதிலாக அனுப்புங்கள். அழைக்க: ${BIZ_PHONE}`:`Hello ${c.name}, this is Geethanjali Associates. Your ${c.product} service (customer ID ${c.cid}) is due on ${dt}. Please reply with a day and time that suits you for our technician's visit. Call us: ${BIZ_PHONE}`}
+function waBtn(c,d){const n=waNum(c.phone);return n?`<a class="btn wa sm" href="${esc('https://wa.me/'+n+'?text='+encodeURIComponent(waText(c,d)))}" target="_blank" rel="noopener">WhatsApp</a>`:''}
+function renderRem(){
+  const t=today(),soon=addDays(t,30);
+  const rows=C.map(c=>({c,d:nextDue(c)})).filter(x=>x.d);
+  const over=rows.filter(x=>x.d.due<t),near=rows.filter(x=>x.d.due>=t&&x.d.due<=soon);
+  const noDate=C.filter(c=>num(c.interval)&&!nextDue(c)).length;
+  $('remTiles').innerHTML=`<div class="${over.length?'r':''}"><b>${over.length}</b><span>Overdue</span></div><div><b>${near.length}</b><span>Due in the next 30 days</span></div><div><b>${rows.length}</b><span>Customers with a reminder</span></div>`;
+  const list=($('rF').value==='all'?rows:[...over,...near]).sort((a,b)=>a.d.due.localeCompare(b.d.due));
+  $('remTable').tBodies[0].innerHTML=list.map(({c,d})=>`<tr><td><b>${esc(c.cid)}</b> ${esc(c.name)}${c.area?`<div class="note">${esc(c.area)}</div>`:''}</td><td>${c.phone?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:''}</td><td>${esc(c.product)}</td><td>${d.last?esc(fmt(d.last)):'<span class="note">Installed '+esc(fmt(c.installDate))+'</span>'}</td><td>${dueTag(d)}</td><td><div class="row" style="margin:0">${waBtn(c,d)}<button class="btn red sm" type="button" data-rs="${esc(c.id)}">Enter service</button></div></td></tr>`).join('');
+  $('remEmpty').textContent=(list.length?'':(rows.length?'Nothing is due in the next 30 days.':'No reminders yet. Each customer gets one once you give an install date or enter a service.'))+(noDate?` ${noDate} customer${noDate>1?'s have':' has'} a reminder but no install date or service yet.`:'');
+}
+$('remTable').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(b){const c=C.find(x=>x.id===b.dataset.rs);if(c)startService(c)}});
+
+/* ---------- expenses ---------- */
+$('eSave').onclick=async()=>{
+  if(!db)return msg('eMsg','Sign in to save.');
+  const d={date:$('eDate').value,cat:$('eCat').value,amount:num($('eAmt').value),note:$('eNote').value.trim(),createdAt:Date.now()};
+  if(!d.date||!d.amount)return msg('eMsg','Enter the date and the amount.');
+  $('eSave').disabled=true;
+  try{await db.doc('expenses/'+newId('e')).set(d);$('eAmt').value='';$('eNote').value='';msg('eMsg','Saved.',true)}catch(e){msg('eMsg','This could not be saved. Try again.')}
+  $('eSave').disabled=false;
+};
+$('eM').addEventListener('input',renderExp);
+function renderExp(){
+  const m=$('eM').value;const list=E.filter(x=>!m||(x.date||'').startsWith(m)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const total=list.reduce((s,x)=>s+num(x.amount),0);const by={};list.forEach(x=>by[x.cat]=(by[x.cat]||0)+num(x.amount));
+  $('expTiles').innerHTML=`<div class="r"><b>${money(total)}</b><span>Total expenses${m?'':' (all time)'}</span></div>`+Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`<div><b>${money(v)}</b><span>${esc(k)}</span></div>`).join('');
+  $('expTable').tBodies[0].innerHTML=list.map(x=>`<tr><td>${esc(fmt(x.date))}</td><td>${esc(x.cat)}</td><td>${esc(x.note)}</td><td class="n">${money(x.amount)}</td><td><button class="btn del sm" type="button" data-de="${esc(x.id)}">Delete</button></td></tr>`).join('');
+  $('expEmpty').textContent=list.length?'':'No expenses for this month yet.';
+}
+$('expTable').addEventListener('click',async e=>{const b=e.target.closest('[data-de]');if(!b||!arm(b,'e'+b.dataset.de))return;armed=null;try{await db.doc('expenses/'+b.dataset.de).delete()}catch(er){banner('The expense could not be deleted. Try again.')}});
+
+/* ---------- profit ---------- */
+$('plM').addEventListener('input',renderPL);$('plD').addEventListener('input',renderPL);$('plMode').addEventListener('change',renderPL);
+function renderPL(){
+  const mode=$('plMode').value,dv=$('plD').value,mv=$('plM').value;$('plDW').hidden=mode!=='day';$('plMW').hidden=mode!=='month';
+  const hit=x=>mode==='day'?(dv?x.date===dv:true):mode==='month'?(mv?(x.date||'').startsWith(mv):true):true;
+  const per=mode==='day'?'day':mode==='month'?'month':'period',m=mode!=='all';
+  const inM=K.filter(hit);const ks=inM.filter(isApproved),wait=inM.filter(k=>!isApproved(k));
+  const charge=ks.reduce((s,k)=>s+num(k.charge),0),pSale=ks.reduce((s,k)=>s+num(k.partsSale),0),pCost=ks.reduce((s,k)=>s+num(k.partsCost),0),pay=ks.reduce((s,k)=>s+num(k.techPay),0);
+  const sales=charge+pSale,profit=sales-pCost-pay;
+  $('plTiles').innerHTML=`<div><b>${ks.length}</b><span>Calls</span></div><div><b>${money(sales)}</b><span>Revenue</span></div><div><b>${money(pay)}</b><span>Technician pay</span></div><div><b>${money(pCost)}</b><span>Spares cost</span></div><div><b>${money(pSale)}</b><span>Spares income</span></div><div class="r"><b>${profit<0?'−':''}${money(Math.abs(profit))}</b><span>Profit${m?'':' (all time)'}</span></div>`;
+  $('plDetail').innerHTML=`<div><span>Service entries</span><b>${ks.length}</b></div><div><span>Service charges</span><b>${money(charge)}</b></div><div><span>Spares sold</span><b>${money(pSale)}</b></div><div><span>Profit on spares</span><b>${money(pSale-pCost)}</b></div>`;
+  const by={};ks.forEach(k=>{const n=techName(techOf(k))||'Not set';(by[n]||(by[n]={c:0,p:0,s:0}));by[n].c++;by[n].p+=num(k.techPay);by[n].s+=num(k.total)});
+  TA().forEach(t=>{if(!by[t.name])by[t.name]={c:0,p:0,s:0}});
+  $('plTech').tBodies[0].innerHTML=Object.entries(by).map(([n,v])=>`<tr><td>${esc(n)}</td><td class="n">${v.c}</td><td class="n">${money(v.p)}</td><td class="n">${money(v.s)}</td></tr>`).join('');
+  const ex=E.filter(hit).reduce((s,x)=>s+num(x.amount),0);
+  $('plExp').textContent=`Other expenses in the same ${per}: ${money(ex)} (see Expenses). They are not taken out of the profit above.`+(wait.length?` ${wait.length} service entr${wait.length>1?'ies':'y'} (bill ${money(wait.reduce((s,k)=>s+num(k.total),0))}) wait for approval and are not counted yet.`:'');
+}
+
+/* ---------- technicians ---------- */
+let techDraft=null;
+function renderTech(){if(techDraft||$('techRows').contains(document.activeElement))return;techDraft=T().map(t=>({...t}));drawTech()}
+function drawTech(){$('techRows').innerHTML=techDraft.map((t,i)=>`<div class="row"><div><label for="tn${i}">Name${t.active?'':' (inactive)'}</label><input id="tn${i}" data-i="${i}" data-f="name" value="${esc(t.name)}" autocomplete="off"></div><div><label for="tp${i}">Pay per call (₹)</label><input id="tp${i}" data-i="${i}" data-f="pay" type="number" inputmode="decimal" min="0" value="${esc(t.pay)}"></div><button class="btn ${t.active?'del':'ghost'} sm" type="button" data-tr="${i}">${t.active?'Deactivate':'Activate'}</button></div>`).join('')+'<p class="note">Press Save technicians after any change.</p>'}
+$('techRows').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null)techDraft[i][e.target.dataset.f]=e.target.value});
+$('techRows').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(b){const t=techDraft[+b.dataset.tr];t.active=!t.active;drawTech()}});
+$('techAdd').onclick=()=>{if(!techDraft)techDraft=T().map(t=>({...t}));techDraft.push({id:newId('t'),name:'',pay:'',active:true});drawTech();$('tn'+(techDraft.length-1)).focus()};
+$('techSave').onclick=async()=>{
+  if(!db)return msg('tMsg','Sign in to save.');
+  const list=(techDraft||T()).map(t=>({id:t.id,name:String(t.name).trim(),pay:t.pay===''?'':num(t.pay),active:t.active!==false})).filter(t=>t.name);
+  const nm=list.map(t=>t.name.toLowerCase());if(nm.some((n,i)=>nm.indexOf(n)!==i))return msg('tMsg','Two technicians have the same name. Change one of them.');
+  $('techSave').disabled=true;
+  try{await db.doc('meta/techs').set({list,updatedAt:Date.now()});techDraft=null;msg('tMsg','Saved.',true)}catch(e){msg('tMsg','This could not be saved. Try again.')}
+  $('techSave').disabled=false;
+};
+
+/* ---------- boot ---------- */
+function renderAll(){
+  $('custList').innerHTML=C.map(c=>`<option value="${esc(label(c))}"></option>`).join('');
+  calcStock();fillTech();fillMoveSpares();refreshPartSelects();renderApprove();renderMoves();renderCust();renderCalls();renderStock();renderRem();renderExp();renderPL();renderTech();updCustInfo();calcCall();
+}
+renderAll();
+const timer=setTimeout(()=>banner('Your saved data can\'t be reached yet. Check your internet connection, then reload the page.'),10000);
+(async()=>{
+  try{db=await self.sdConnect()}catch(e){db=null}
+  if(!db){clearTimeout(timer);return}
+  const sub=(name,set)=>db.collection(name).onSnapshot(s=>{clearTimeout(timer);banner('');set(s.docs.map(d=>({id:d.id,...d.data()})));renderAll()},()=>banner('Some of your data could not be loaded. Reload the page to try again.'));
+  sub('customers',a=>C=a);sub('spares',a=>S=a);sub('calls',a=>K=a);sub('expenses',a=>E=a);sub('moves',a=>M=a);
+  db.doc('meta/techs').onSnapshot(s=>{techs=s.exists?(s.data().list||[]):null;if(!$('techRows').contains(document.activeElement))techDraft=null;renderAll()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
