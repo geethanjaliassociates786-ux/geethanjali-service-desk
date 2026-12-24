@@ -9,4 +9,4 @@ It is a plain website (no build step), uploaded to the menneer.in Hostinger site
 2. Authentication > Users > Add user: your email and a password. Then in SQL Editor run
    `insert into public.sd_staff (email) values ('your email');`
 3. Project Settings > API: put the Project URL and the anon (publishable) key in `config.js`.
-4. Hostinger File Manager: in public_html, upload index.html, config.js and sd-db.js into a folder named `login`.
+4. Hostinger File Manager: in public_html, upload the `login` folder (index.html, config.js, sd-db.js) and the `customer` folder (index.html). Staff use menneer.in/login, customers use menneer.in/customer (book a service and track its status with their mobile number and booking ID).

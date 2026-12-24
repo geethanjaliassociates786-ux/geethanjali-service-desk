@@ -111,6 +111,13 @@ td.n,th.n{text-align:end}
   <p class="note" id="custEmpty"></p>
 </section>
 
+<section class="v" id="v-book" hidden>
+  <h2>Customer bookings</h2>
+  <p class="note">Bookings that customers make at menneer.in/customer. Each status you set here shows on the customer's tracker.</p>
+  <div class="row"><div><label for="bF">Show</label><select id="bF"><option value="open">Open bookings</option><option value="all">All bookings</option></select></div></div>
+  <div id="bookList"></div>
+</section>
+
 <section class="v" id="v-call" hidden>
   <h2>New service entry</h2>
   <div class="card">
@@ -276,7 +283,7 @@ function opts(sel,list,first){sel.innerHTML=(first?`<option value="">${esc(first
 function arm(btn,key){if(armed===key)return true;armed=key;btn.textContent='Tap again to delete';setTimeout(()=>{if(armed===key){armed=null;btn.textContent='Delete'}},4000);return false}
 
 /* tabs */
-const TABS=[['cust','Customers'],['call','New service'],['stock','Spares stock'],['rem','Reminders'],['exp','Expenses'],['pl','Daily report'],['tech','Technicians']];
+const TABS=[['cust','Customers'],['book','Bookings'],['call','New service'],['stock','Spares stock'],['rem','Reminders'],['exp','Expenses'],['pl','Daily report'],['tech','Technicians']];
 $('nav').innerHTML=TABS.map(([k,t])=>`<button type="button" data-t="${k}">${t}</button>`).join('');
 function show(k){document.querySelectorAll('section.v').forEach(s=>s.hidden=s.id!=='v-'+k);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===k));scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
@@ -337,7 +344,38 @@ $('custDetail').addEventListener('click',async e=>{
 });
 
 /* ---------- service entry ---------- */
-function startService(c){show('call');$('sCust').value=label(c);updCustInfo();$('sType').focus()}
+function startService(c,bid){svcBooking=bid||null;show('call');$('sCust').value=label(c);updCustInfo();$('sType').focus()}
+
+/* ---------- customer bookings ---------- */
+let B=[],svcBooking=null;
+const last10=p=>String(p||'').replace(/\D/g,'').slice(-10);
+const BLABEL={booked:'Booked',assigned:'Technician assigned',onway:'On the way',completed:'Completed',cancelled:'Cancelled'};
+const btag=st=>`<span class="tag ${st==='booked'?'over':st==='completed'?'okk':st==='cancelled'?'':'wait'}">${BLABEL[st]||esc(st)}</span>`;
+$('bF').addEventListener('change',renderBook);
+function renderBook(){
+  const open=B.filter(b=>b.status==='booked').length,nb=document.querySelector('nav button[data-t="book"]');if(nb)nb.textContent=open?`Bookings (${open} new)`:'Bookings';
+  const box=$('bookList');if(box.contains(document.activeElement))return;
+  const all=$('bF').value==='all',list=B.filter(b=>all||!['completed','cancelled'].includes(b.status)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  box.innerHTML=list.length?list.map(b=>{const id=esc(b.id),done=['completed','cancelled'].includes(b.status);return`<div class="card"><div class="top"><b>${esc(b.id)} · ${esc(b.name)}</b>${btag(b.status)}</div>
+  <div class="note">${b.phone?`<a href="tel:${esc(b.phone)}">${esc(b.phone)}</a> · `:''}${esc(b.product)}${b.area?' · '+esc(b.area):''}${b.prefDate?' · Wants '+esc(fmt(b.prefDate)):''} · Booked ${esc(new Date(b.createdAt||0).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}${b.techName?' · '+esc(b.techName):''}</div>
+  ${b.address?`<div class="note">${esc(b.address)}</div>`:''}${b.problem?`<p style="margin:8px 0">${esc(b.problem)}</p>`:''}
+  ${done?'':`<div class="row" style="margin:8px 0 0"><div><label for="bt_${id}">Technician</label><select id="bt_${id}" data-bt="${id}">${TA().map(t=>`<option value="${esc(t.id)}"${t.id===b.techId?' selected':''}>${esc(t.name)}</option>`).join('')}</select></div><button class="btn ghost sm" type="button" data-bs="assigned" data-b="${id}">Assign</button><button class="btn ghost sm" type="button" data-bs="onway" data-b="${id}">On the way</button><button class="btn ghost sm" type="button" data-bs="completed" data-b="${id}">Completed</button><button class="btn red sm" type="button" data-bsv="${id}">Enter service</button><button class="btn del sm" type="button" data-bs="cancelled" data-b="${id}">Cancel</button></div>`}</div>`}).join(''):'<p class="note">No bookings here yet.</p>';
+}
+$('bookList').addEventListener('click',async e=>{
+  const sv=e.target.closest('[data-bsv]');
+  if(sv){const b=B.find(x=>x.id===sv.dataset.bsv);if(!b)return;const c=C.find(x=>last10(x.phone)&&last10(x.phone)===last10(b.phone));
+    if(c)return startService(c,b.id);
+    show('cust');openForm(null);$('fName').value=b.name||'';$('fPhone').value=b.phone||'';$('fArea').value=b.area||'';$('fAddr').value=b.address||'';if(PRODUCTS.includes(b.product))$('fProd').value=b.product;
+    return msg('fMsg','New customer from a booking. Save the customer, then press Enter service on the booking again.',true)}
+  const bt=e.target.closest('[data-bs]');if(!bt)return;const b=B.find(x=>x.id===bt.dataset.b);if(!b)return;const st=bt.dataset.bs;
+  if(st==='cancelled'){if(!arm(bt,'b'+b.id))return;armed=null}
+  const sel=document.querySelector(`[data-bt="${CSS.escape(b.id)}"]`),t=sel?sel.value:b.techId;
+  if(st==='assigned'&&!t)return banner('Add a technician in Technicians first.');
+  const patch={status:st,times:{...(b.times||{}),[st]:Date.now()}};
+  if(st!=='cancelled'&&t){patch.techId=t;patch.techName=techName(t)}
+  bt.disabled=true;bt.blur();
+  try{await db.doc('bookings/'+b.id).update(patch)}catch(er){banner('The booking could not be updated. Try again.');bt.disabled=false}
+});
 function custFromInput(){const v=$('sCust').value.trim();if(!v)return null;const u=v.toUpperCase();return C.find(c=>label(c)===v)||C.find(c=>c.cid===u)||C.find(c=>c.phone&&c.phone===v)||null}
 function updCustInfo(){const c=custFromInput();if(!c){$('sCustInfo').textContent=$('sCust').value.trim()?'No customer with that ID yet. Pick one from the list, or add the customer first.':'';return}
   const last=custCalls(c.id)[0];$('sCustInfo').textContent=`${c.name} · ${c.product}${c.model?' · '+c.model:''}${last?' · Last service '+fmt(last.date)+' ('+last.type+')':' · No service yet'}`}
@@ -372,6 +410,7 @@ $('sSave').onclick=async()=>{
   $('sSave').disabled=true;
   try{
     await db.doc('calls/'+newId('k')).set(d);
+    if(svcBooking){const b=B.find(x=>x.id===svcBooking);if(b&&b.status!=='completed'&&last10(b.phone)===last10(c.phone)){try{await db.doc('bookings/'+b.id).update({status:'completed',techId:d.techId,techName:d.tech,times:{...(b.times||{}),completed:Date.now()}})}catch(er){}}svcBooking=null}
     msg('sMsg','Saved. Record the payment and approve it below. Stock comes down then.',true);
     $('parts').innerHTML='';$('sCharge').value='';$('sNote').value='';$('sCust').value='';updCustInfo();calcCall();
   }catch(e){msg('sMsg','This could not be saved. Try again.')}
@@ -546,7 +585,7 @@ $('techSave').onclick=async()=>{
 /* ---------- boot ---------- */
 function renderAll(){
   $('custList').innerHTML=C.map(c=>`<option value="${esc(label(c))}"></option>`).join('');
-  calcStock();fillTech();fillMoveSpares();refreshPartSelects();renderApprove();renderMoves();renderCust();renderCalls();renderStock();renderRem();renderExp();renderPL();renderTech();updCustInfo();calcCall();
+  calcStock();fillTech();fillMoveSpares();refreshPartSelects();renderApprove();renderMoves();renderBook();renderCust();renderCalls();renderStock();renderRem();renderExp();renderPL();renderTech();updCustInfo();calcCall();
 }
 renderAll();
 const timer=setTimeout(()=>banner('Your saved data can\'t be reached yet. Check your internet connection, then reload the page.'),10000);
@@ -554,7 +593,7 @@ const timer=setTimeout(()=>banner('Your saved data can\'t be reached yet. Check 
   try{db=await self.sdConnect()}catch(e){db=null}
   if(!db){clearTimeout(timer);return}
   const sub=(name,set)=>db.collection(name).onSnapshot(s=>{clearTimeout(timer);banner('');set(s.docs.map(d=>({id:d.id,...d.data()})));renderAll()},()=>banner('Some of your data could not be loaded. Reload the page to try again.'));
-  sub('customers',a=>C=a);sub('spares',a=>S=a);sub('calls',a=>K=a);sub('expenses',a=>E=a);sub('moves',a=>M=a);
+  sub('customers',a=>C=a);sub('spares',a=>S=a);sub('calls',a=>K=a);sub('expenses',a=>E=a);sub('moves',a=>M=a);sub('bookings',a=>B=a);
   db.doc('meta/techs').onSnapshot(s=>{techs=s.exists?(s.data().list||[]):null;if(!$('techRows').contains(document.activeElement))techDraft=null;renderAll()},()=>{});
 })();
 }

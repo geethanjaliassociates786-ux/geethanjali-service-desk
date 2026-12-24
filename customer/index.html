@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book a service · Menneer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..900&family=Mukta+Malar:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--panel:light-dark(#ffffff,#161a22);--ink:light-dark(#0e1116,#f1f3f6);--mut:light-dark(#5b6270,#a3aab6);--line:light-dark(#e4e6ea,#262c37);--soft:light-dark(#f3f4f6,#1c212b);--red:#e6261f;--redink:light-dark(#c81e17,#ff6b63);--blue:light-dark(#0a5cff,#6c9dff);--ok:light-dark(#00804a,#5fe0a0);--head:#0e1116}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Mukta Malar",system-ui,sans-serif;overflow-x:clip}
+html[lang=ta] body{font-family:"Mukta Malar",Figtree,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--head);color:#fff;padding:18px max(16px,4vw) 0;border-bottom:6px solid var(--red)}
+.wrap{max-width:720px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font:800 clamp(28px,6vw,40px)/1.05 Figtree,"Mukta Malar";letter-spacing:-.02em}
+.sub{color:#c9ced8;font-size:15px;margin:4px 0 0}
+.lang{display:flex;gap:4px}
+.lang button{background:#1f2430;color:#d6dae2;border:0;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;cursor:pointer}
+.lang button.on{background:#fff;color:var(--head)}
+nav{display:flex;gap:6px;margin-top:16px;padding-bottom:12px}
+nav button{flex:1;background:#1f2430;color:#d6dae2;border:0;padding:10px 16px;min-height:48px;border-radius:999px;font-weight:700;cursor:pointer}
+nav button.on{background:#fff;color:var(--head)}
+main{padding:22px max(16px,4vw) 60px}
+h2{font:800 24px/1.2 Figtree,"Mukta Malar";margin:0 0 14px}
+label{display:block;font-size:14px;color:var(--mut);font-weight:600;margin-bottom:4px}
+input,select,textarea{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;font-size:16px;width:100%}
+textarea{min-height:90px}
+.f{margin-bottom:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff;border:0;padding:12px 22px;min-height:50px;font-weight:800;cursor:pointer;border-radius:12px;width:100%;font-size:17px}
+.btn:disabled{opacity:.5}
+.btn:focus-visible,nav button:focus-visible,.lang button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.msg{font-weight:600;min-height:1.4em;margin:10px 0 0}.bad{color:var(--redink)}
+.done{border:1px solid var(--line);border-inline-start:6px solid var(--ok);border-radius:16px;padding:16px 18px;background:var(--soft);margin-top:16px}
+.done b.id{display:block;font:800 34px/1.1 Figtree;letter-spacing:.04em;margin:6px 0}
+.note{color:var(--mut);font-size:14px}
+.steps{list-style:none;margin:18px 0 0;padding:0}
+.steps li{position:relative;padding:0 0 26px 44px}
+.steps li::before{content:"";position:absolute;left:12px;top:30px;bottom:0;width:3px;background:var(--line)}
+.steps li:last-child::before{display:none}
+.steps .dot{position:absolute;left:0;top:0;width:27px;height:27px;border-radius:50%;border:3px solid var(--line);background:var(--bg)}
+.steps li.ok .dot{background:var(--ok);border-color:var(--ok)}
+.steps li.ok::before{background:var(--ok)}
+.steps li.now .dot{border-color:var(--red);box-shadow:0 0 0 5px color-mix(in srgb,var(--red) 20%,transparent)}
+.steps b{display:block;font-size:17px}
+.steps li:not(.ok):not(.now) b{color:var(--mut)}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--panel);margin-top:16px}
+footer{border-top:1px solid var(--line);padding:18px max(16px,4vw);color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:no-preference){.steps li.now .dot{transition:box-shadow .3s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div><h1 data-t="title">Menneer service</h1><p class="sub">Geethanjali Associates · Coimbatore</p></div>
+  <div class="lang"><button type="button" data-l="en">English</button><button type="button" data-l="ta">தமிழ்</button></div></div>
+  <nav><button type="button" data-v="book" data-t="tabBook">Book a service</button><button type="button" data-v="track" data-t="tabTrack">Track my service</button></nav>
+</div></header>
+<main><div class="wrap">
+  <div id="setup" class="card" hidden><b data-t="setup">This page is not ready yet. Please call us.</b></div>
+
+  <section id="v-book">
+    <h2 data-t="bookH">Book a service</h2>
+    <form id="bookForm" novalidate>
+      <div class="two">
+        <div class="f"><label for="bName" data-t="name">Your name</label><input id="bName" autocomplete="name"></div>
+        <div class="f"><label for="bPhone" data-t="phone">Mobile number</label><input id="bPhone" type="tel" inputmode="tel" autocomplete="tel"></div>
+      </div>
+      <div class="two">
+        <div class="f"><label for="bArea" data-t="area">Area</label><input id="bArea" autocomplete="address-level2"></div>
+        <div class="f"><label for="bProd" data-t="product">Product</label><select id="bProd"></select></div>
+      </div>
+      <div class="f"><label for="bAddr" data-t="address">Address</label><input id="bAddr" autocomplete="street-address"></div>
+      <div class="f"><label for="bProb" data-t="problem">What is the problem?</label><textarea id="bProb"></textarea></div>
+      <div class="f"><label for="bDate" data-t="date">Preferred date</label><input id="bDate" type="date"></div>
+      <button class="btn" id="bGo" type="submit" data-t="bookBtn">Book service</button>
+      <p class="msg bad" id="bMsg"></p>
+    </form>
+    <div class="done" id="bDone" hidden>
+      <span data-t="booked">Your service is booked. Your booking ID is</span>
+      <b class="id" id="bId"></b>
+      <span class="note" data-t="keep">Please save this ID. Use it with your mobile number to track your service.</span>
+    </div>
+  </section>
+
+  <section id="v-track" hidden>
+    <h2 data-t="trackH">Track my service</h2>
+    <form id="trackForm" novalidate>
+      <div class="two">
+        <div class="f"><label for="tPhone" data-t="phone">Mobile number</label><input id="tPhone" type="tel" inputmode="tel" autocomplete="tel"></div>
+        <div class="f"><label for="tId" data-t="bid">Booking ID</label><input id="tId" autocomplete="off" placeholder="BK…"></div>
+      </div>
+      <button class="btn" id="tGo" type="submit" data-t="trackBtn">Check status</button>
+      <p class="msg bad" id="tMsg"></p>
+    </form>
+    <div class="card" id="tOut" hidden></div>
+  </section>
+</div></main>
+<footer><div class="wrap"><span data-t="help">Need help? Call us on</span> <a href="tel:7010427658">7010427658</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../login/config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PRODUCTS=[['Water purifier','வாட்டர் பியூரிஃபையர்'],['Water softener','வாட்டர் சாஃப்ட்னர்'],['RO plant','RO பிளான்ட்'],['Solar','சோலார்'],['AC','AC'],['Inverter or battery','இன்வெர்ட்டர் / பேட்டரி'],['Water pump controller','வாட்டர் பம்ப் கண்ட்ரோலர்'],['Other','மற்றவை']];
+const STEPS=[['booked','Booked','புக் செய்யப்பட்டது'],['assigned','Technician assigned','டெக்னீஷியன் நியமிக்கப்பட்டார்'],['onway','Technician on the way','டெக்னீஷியன் வந்துகொண்டிருக்கிறார்'],['completed','Service completed','சர்வீஸ் முடிந்தது']];
+const TX={
+ en:{title:'Menneer service',tabBook:'Book a service',tabTrack:'Track my service',bookH:'Book a service',name:'Your name',phone:'Mobile number',area:'Area',product:'Product',address:'Address',problem:'What is the problem?',date:'Preferred date',bookBtn:'Book service',booked:'Your service is booked. Your booking ID is',keep:'Please save this ID. Use it with your mobile number to track your service.',trackH:'Track my service',bid:'Booking ID',trackBtn:'Check status',help:'Need help? Call us on',setup:'This page is not ready yet. Please call us.',
+  needBook:'Please enter your name and a 10 digit mobile number.',failBook:'Your booking could not be sent. Please try again or call us.',needTrack:'Please enter your mobile number and booking ID.',notFound:'No booking found for this mobile number and booking ID.',failTrack:'The status could not be checked. Please try again.',cancelled:'This booking was cancelled. Please call us if you still need a service.',tech:'Technician',wanted:'Preferred date',for:'Service for'},
+ ta:{title:'மென்னீர் சர்வீஸ்',tabBook:'சர்வீஸ் புக் செய்ய',tabTrack:'சர்வீஸ் நிலை அறிய',bookH:'சர்வீஸ் புக் செய்ய',name:'உங்கள் பெயர்',phone:'மொபைல் எண்',area:'பகுதி',product:'பொருள்',address:'முகவரி',problem:'என்ன பிரச்சனை?',date:'விருப்பமான தேதி',bookBtn:'சர்வீஸ் புக் செய்',booked:'உங்கள் சர்வீஸ் புக் செய்யப்பட்டது. உங்கள் புக்கிங் ID',keep:'இந்த ID-ஐ சேமித்து வையுங்கள். மொபைல் எண்ணுடன் இதைப் பயன்படுத்தி சர்வீஸ் நிலையை அறியலாம்.',trackH:'சர்வீஸ் நிலை அறிய',bid:'புக்கிங் ID',trackBtn:'நிலையைப் பார்',help:'உதவி வேண்டுமா? அழைக்கவும்',setup:'இந்தப் பக்கம் இன்னும் தயாராகவில்லை. எங்களை அழைக்கவும்.',
+  needBook:'பெயரும் 10 இலக்க மொபைல் எண்ணும் தேவை.',failBook:'புக்கிங் அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது எங்களை அழைக்கவும்.',needTrack:'மொபைல் எண்ணும் புக்கிங் ID-யும் தேவை.',notFound:'இந்த மொபைல் எண்ணுக்கும் புக்கிங் ID-க்கும் புக்கிங் இல்லை.',failTrack:'நிலையைப் பார்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',cancelled:'இந்த புக்கிங் ரத்து செய்யப்பட்டது. சர்வீஸ் இன்னும் வேண்டுமென்றால் எங்களை அழைக்கவும்.',tech:'டெக்னீஷியன்',wanted:'விருப்பமான தேதி',for:'சர்வீஸ்'}
+};
+let L='en';try{L=localStorage.getItem('menneer.lang')==='ta'?'ta':'en'}catch(e){}
+const t=k=>TX[L][k]||TX.en[k]||k;
+let last=null;
+function applyLang(){
+  document.documentElement.lang=L;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
+  const v=$('bProd').value;$('bProd').innerHTML=PRODUCTS.map(([en,ta])=>`<option value="${esc(en)}">${esc(L==='ta'?ta:en)}</option>`).join('');if(v)$('bProd').value=v;
+  if(last)drawTrack(last);
+}
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;L=b.dataset.l;try{localStorage.setItem('menneer.lang',L)}catch(er){}applyLang()});
+function show(v){$('v-book').hidden=v!=='book';$('v-track').hidden=v!=='track';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)});
+show(location.hash==='#track'?'track':'book');applyLang();
+
+const cfg=self.SD_CONFIG||{};
+const ready=cfg.url&&!/PASTE/.test(cfg.url)&&cfg.anonKey&&!/PASTE/.test(cfg.anonKey)&&self.supabase;
+const sb=ready?self.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:false}}):null;
+if(!sb){$('setup').hidden=false;$('bGo').disabled=true;$('tGo').disabled=true}
+const digits=v=>String(v||'').replace(/\D/g,'');
+const pad=n=>String(n).padStart(2,'0');
+const d=new Date();$('bDate').min=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+
+$('bookForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('bMsg').textContent='';
+  const name=$('bName').value.trim(),ph=digits($('bPhone').value);
+  if(!name||ph.length<10)return $('bMsg').textContent=t('needBook');
+  $('bGo').disabled=true;
+  const {data,error}=await sb.rpc('sd_book',{p_name:name,p_phone:ph,p_area:$('bArea').value.trim(),p_address:$('bAddr').value.trim(),p_product:$('bProd').value,p_problem:$('bProb').value.trim(),p_pref_date:$('bDate').value});
+  $('bGo').disabled=false;
+  if(error||!data){$('bMsg').textContent=t('failBook');return}
+  $('bId').textContent=data;$('bDone').hidden=false;$('bookForm').hidden=true;
+  $('tPhone').value=ph.slice(-10);$('tId').value=data;
+});
+
+$('trackForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('tMsg').textContent='';$('tOut').hidden=true;
+  const ph=digits($('tPhone').value),id=$('tId').value.trim().toUpperCase();
+  if(ph.length<10||!id)return $('tMsg').textContent=t('needTrack');
+  $('tGo').disabled=true;
+  const {data,error}=await sb.rpc('sd_track',{p_phone:ph,p_booking:id});
+  $('tGo').disabled=false;
+  if(error){$('tMsg').textContent=t('failTrack');return}
+  if(!data){$('tMsg').textContent=t('notFound');return}
+  last=data;drawTrack(data);
+});
+function when(ms){return ms?new Date(+ms).toLocaleString(L==='ta'?'ta-IN':'en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''}
+function drawTrack(b){
+  const times=b.times||{},idx=STEPS.findIndex(s=>s[0]===b.status),prod=PRODUCTS.find(p=>p[0]===b.product);
+  let html=`<b>${esc(b.bookingId)}</b><div class="note">${esc(t('for'))}: ${esc(prod?(L==='ta'?prod[1]:prod[0]):b.product)}${b.prefDate?` · ${esc(t('wanted'))}: ${esc(b.prefDate)}`:''}${b.techName?` · ${esc(t('tech'))}: ${esc(b.techName)}`:''}</div>`;
+  if(b.status==='cancelled')html+=`<p class="bad"><b>${esc(t('cancelled'))}</b></p>`;
+  else html+='<ol class="steps">'+STEPS.map((s,i)=>{return`<li class="${i<=idx?(b.status==='completed'||i<idx?'ok':'now'):''}"><span class="dot"></span><b>${esc(L==='ta'?s[2]:s[1])}</b><span class="note">${esc(when(times[s[0]]))}</span></li>`}).join('')+'</ol>';
+  $('tOut').innerHTML=html;$('tOut').hidden=false;
+}
+}
+</script>
+</body>
+</html>
